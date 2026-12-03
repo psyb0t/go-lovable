@@ -376,6 +376,36 @@ func (e SecurityScanStatus) Valid() bool {
 	}
 }
 
+// Defines values for TokenType.
+const (
+	TokenTypeApiKey TokenType = "api_key"
+)
+
+// Valid indicates whether the value is a known member of the TokenType enum.
+func (e TokenType) Valid() bool {
+	switch e {
+	case TokenTypeApiKey:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TokenOwnerType.
+const (
+	TokenOwnerTypeUser TokenOwnerType = "user"
+)
+
+// Valid indicates whether the value is a known member of the TokenOwnerType enum.
+func (e TokenOwnerType) Valid() bool {
+	switch e {
+	case TokenOwnerTypeUser:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateProjectRequestVisibility.
 const (
 	UpdateProjectRequestVisibilityRestricted    UpdateProjectRequestVisibility = "restricted"
@@ -1835,6 +1865,54 @@ type TimeSeriesGroup struct {
 	Visitors          TimeSeriesData `json:"visitors"`
 }
 
+// Token defines model for Token.
+type Token struct {
+	Owner TokenOwner `json:"owner"`
+
+	// Scopes Scopes granted to this credential. A write scope also allows the matching read scope. A key stored without a scope list returns every scope that key can use.
+	//
+	// Example: ["projects:read","workspaces:read"]
+	Scopes []string `json:"scopes"`
+
+	// Type How this request authenticated. More values may be added; clients must tolerate unknown values.
+	//
+	// Example: api_key
+	Type TokenType `json:"type"`
+}
+
+// TokenType How this request authenticated. More values may be added; clients must tolerate unknown values.
+//
+// Example: api_key
+type TokenType string
+
+// TokenOwner defines model for TokenOwner.
+type TokenOwner struct {
+	// Email Email address of that person. Null when unavailable.
+	//
+	// Example: jane.cooper@acme.com
+	Email nullable.Nullable[string] `json:"email"`
+
+	// Id Stable user UUID of the person this credential acts as.
+	//
+	// Example: 404666c6-b533-5d2c-9768-c425bf40559b
+	Id string `json:"id"`
+
+	// Name Display name of that person, or their username when no display name is set. Null when neither is set.
+	//
+	// Example: Jane Cooper
+	Name nullable.Nullable[string] `json:"name"`
+
+	// Type Who this credential acts as. More values may be added; clients must tolerate unknown values.
+	//
+	// Example: user
+	Type TokenOwnerType `json:"type"`
+}
+
+// TokenOwnerType Who this credential acts as. More values may be added; clients must tolerate unknown values.
+//
+// Example: user
+type TokenOwnerType string
+
 // UpdateProjectRequest defines model for UpdateProjectRequest.
 type UpdateProjectRequest struct {
 	// Name Project display name, 1-100 Unicode code points. Must contain a non-whitespace character. Allows Unicode letters, combining marks, numbers, space separators (Zs), punctuation - _ . ' · & ( ) [ ] | , ! : ‘ ’, and the zero-width non-joiner/joiner U+200C/U+200D. Other characters (including 🚀, tabs, and line breaks), links, recognized domain names, and IP addresses are rejected. Leading and trailing spaces are preserved. Omit to keep the current name.
@@ -2588,11 +2666,35 @@ type WorkspaceSummary struct {
 // Example: pro
 type WorkspaceSummaryPlan string
 
-// LovableBeta defines model for LovableBeta.
-type LovableBeta = string
+// LovableBetaParameter defines model for LovableBeta.
+type LovableBetaParameter = string
 
-// LovableVersion defines model for LovableVersion.
-type LovableVersion = string
+// LovableVersionParameter defines model for LovableVersion.
+type LovableVersionParameter = string
+
+// BadRequest Common error response. An operation may document a different response body for a specific status code, such as per-member results for a bulk credit-limit update.
+type BadRequest = ErrorResponse
+
+// DefaultError Common error response. An operation may document a different response body for a specific status code, such as per-member results for a bulk credit-limit update.
+type DefaultError = ErrorResponse
+
+// Forbidden Common error response. An operation may document a different response body for a specific status code, such as per-member results for a bulk credit-limit update.
+type Forbidden = ErrorResponse
+
+// NotAcceptable Common error response. An operation may document a different response body for a specific status code, such as per-member results for a bulk credit-limit update.
+type NotAcceptable = ErrorResponse
+
+// PaymentRequired Common error response. An operation may document a different response body for a specific status code, such as per-member results for a bulk credit-limit update.
+type PaymentRequired = ErrorResponse
+
+// ServiceUnavailable Common error response. An operation may document a different response body for a specific status code, such as per-member results for a bulk credit-limit update.
+type ServiceUnavailable = ErrorResponse
+
+// TooManyRequests Common error response. An operation may document a different response body for a specific status code, such as per-member results for a bulk credit-limit update.
+type TooManyRequests = ErrorResponse
+
+// Unauthorized Common error response. An operation may document a different response body for a specific status code, such as per-member results for a bulk credit-limit update.
+type Unauthorized = ErrorResponse
 
 // ListProjectsParams defines parameters for ListProjects.
 type ListProjectsParams struct {
@@ -2624,10 +2726,10 @@ type ListProjectsParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // ListProjectsParamsVisibility defines parameters for ListProjects.
@@ -2639,28 +2741,28 @@ type ListProjectsParamsPublishAudience string
 // DeleteProjectParams defines parameters for DeleteProject.
 type DeleteProjectParams struct {
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // GetProjectParams defines parameters for GetProject.
 type GetProjectParams struct {
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // UpdateProjectParams defines parameters for UpdateProject.
 type UpdateProjectParams struct {
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // GetProjectAnalyticsParams defines parameters for GetProjectAnalytics.
@@ -2675,10 +2777,10 @@ type GetProjectAnalyticsParams struct {
 	Granularity *GetProjectAnalyticsParamsGranularity `form:"granularity,omitempty" json:"granularity,omitempty"`
 
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // GetProjectAnalyticsParamsGranularity defines parameters for GetProjectAnalytics.
@@ -2693,19 +2795,19 @@ type GetProjectAnalyticsBreakdownsParams struct {
 	EndsAt time.Time `form:"ends_at" json:"ends_at"`
 
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // GetProjectRealtimeAnalyticsParams defines parameters for GetProjectRealtimeAnalytics.
 type GetProjectRealtimeAnalyticsParams struct {
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // ListProjectCollaboratorsParams defines parameters for ListProjectCollaborators.
@@ -2717,19 +2819,19 @@ type ListProjectCollaboratorsParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // CreateEmbedUrlParams defines parameters for CreateEmbedUrl.
 type CreateEmbedUrlParams struct {
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // ListPiiLabelsParams defines parameters for ListPiiLabels.
@@ -2741,46 +2843,46 @@ type ListPiiLabelsParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // UnpublishProjectParams defines parameters for UnpublishProject.
 type UnpublishProjectParams struct {
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // UpdatePublishSettingsParams defines parameters for UpdatePublishSettings.
 type UpdatePublishSettingsParams struct {
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // PublishProjectParams defines parameters for PublishProject.
 type PublishProjectParams struct {
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // GetDeploymentParams defines parameters for GetDeployment.
 type GetDeploymentParams struct {
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // ListSecurityScansParams defines parameters for ListSecurityScans.
@@ -2792,19 +2894,19 @@ type ListSecurityScansParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // GetSecurityScanParams defines parameters for GetSecurityScan.
 type GetSecurityScanParams struct {
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // ListSecurityScanFindingsParams defines parameters for ListSecurityScanFindings.
@@ -2816,10 +2918,19 @@ type ListSecurityScanFindingsParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
+}
+
+// GetTokenParams defines parameters for GetToken.
+type GetTokenParams struct {
+	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
+
+	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // ListWorkspacesParams defines parameters for ListWorkspaces.
@@ -2831,19 +2942,19 @@ type ListWorkspacesParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // GetWorkspaceParams defines parameters for GetWorkspace.
 type GetWorkspaceParams struct {
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // GetWorkspaceAnalyticsParams defines parameters for GetWorkspaceAnalytics.
@@ -2858,10 +2969,10 @@ type GetWorkspaceAnalyticsParams struct {
 	Granularity *GetWorkspaceAnalyticsParamsGranularity `form:"granularity,omitempty" json:"granularity,omitempty"`
 
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // GetWorkspaceAnalyticsParamsGranularity defines parameters for GetWorkspaceAnalytics.
@@ -2876,10 +2987,10 @@ type ListWorkspaceFoldersParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // ListWorkspaceGroupsParams defines parameters for ListWorkspaceGroups.
@@ -2891,10 +3002,10 @@ type ListWorkspaceGroupsParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // ListWorkspaceMembersParams defines parameters for ListWorkspaceMembers.
@@ -2921,10 +3032,10 @@ type ListWorkspaceMembersParams struct {
 	ScimManaged *bool `form:"scim_managed,omitempty" json:"scim_managed,omitempty"`
 
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // ListWorkspaceMembersParamsRole defines parameters for ListWorkspaceMembers.
@@ -2939,10 +3050,10 @@ type ListWorkspaceMembersParamsSortOrder string
 // GetWorkspaceMemberParams defines parameters for GetWorkspaceMember.
 type GetWorkspaceMemberParams struct {
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // GetSecurityInsightsParams defines parameters for GetSecurityInsights.
@@ -2951,10 +3062,10 @@ type GetSecurityInsightsParams struct {
 	ReviewPriority *[]GetSecurityInsightsParamsReviewPriority `form:"review_priority,omitempty" json:"review_priority,omitempty"`
 
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // GetSecurityInsightsParamsReviewPriority defines parameters for GetSecurityInsights.
@@ -3008,10 +3119,10 @@ type ListSecurityInsightProjectsParams struct {
 	IsInFolder *bool `form:"is_in_folder,omitempty" json:"is_in_folder,omitempty"`
 
 	// LovableVersion Stable API version to serve, as a YYYY-MM-DD date. Omit for the oldest supported stable version, currently 2026-09-11.
-	LovableVersion *LovableVersion `json:"Lovable-Version,omitempty"`
+	LovableVersion *LovableVersionParameter `json:"Lovable-Version,omitempty"`
 
 	// LovableBeta Comma-separated beta revision strings to enable on top of the stable version.
-	LovableBeta *LovableBeta `json:"Lovable-Beta,omitempty"`
+	LovableBeta *LovableBetaParameter `json:"Lovable-Beta,omitempty"`
 }
 
 // ListSecurityInsightProjectsParamsSortBy defines parameters for ListSecurityInsightProjects.
@@ -3378,6 +3489,17 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /v1/projects/{project_id}/security-scans/{scan_id}/findings (the `ListSecurityScanFindings` operationId).
 	ListSecurityScanFindings(ctx context.Context, projectId string, scanId string, params *ListSecurityScanFindingsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetToken Get current token
+	//
+	// **Plan:** `Business or higher`
+	//
+	// **Scope:** none
+	//
+	// Describes the API key that authenticated this request: its granted scopes and its owner. A write scope also allows the matching read scope. A key stored without a scope list returns every scope that key can use. The response does not include the credential secret. This endpoint does not accept a token to inspect in the request.
+	//
+	// Corresponds with GET /v1/token (the `GetToken` operationId).
+	GetToken(ctx context.Context, params *GetTokenParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListWorkspaces List workspaces
 	//
@@ -3942,6 +4064,27 @@ func (c *Client) GetSecurityScan(ctx context.Context, projectId string, scanId s
 // Corresponds with GET /v1/projects/{project_id}/security-scans/{scan_id}/findings (the `ListSecurityScanFindings` operationId).
 func (c *Client) ListSecurityScanFindings(ctx context.Context, projectId string, scanId string, params *ListSecurityScanFindingsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListSecurityScanFindingsRequest(c.Server, projectId, scanId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetToken Get current token
+//
+// **Plan:** `Business or higher`
+//
+// **Scope:** none
+//
+// Describes the API key that authenticated this request: its granted scopes and its owner. A write scope also allows the matching read scope. A key stored without a scope list returns every scope that key can use. The response does not include the credential secret. This endpoint does not accept a token to inspect in the request.
+//
+// Corresponds with GET /v1/token (the `GetToken` operationId).
+func (c *Client) GetToken(ctx context.Context, params *GetTokenParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTokenRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -5582,6 +5725,59 @@ func NewListSecurityScanFindingsRequest(server string, projectId string, scanId 
 	return req, nil
 }
 
+// NewGetTokenRequest constructs an http.Request for the GetToken method
+func NewGetTokenRequest(server string, params *GetTokenParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/token")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.LovableVersion != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Lovable-Version", *params.LovableVersion, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Lovable-Version", headerParam0)
+		}
+
+		if params.LovableBeta != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Lovable-Beta", *params.LovableBeta, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Lovable-Beta", headerParam1)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewListWorkspacesRequest constructs an http.Request for the ListWorkspaces method
 func NewListWorkspacesRequest(server string, params *ListWorkspacesParams) (*http.Request, error) {
 	var err error
@@ -6934,6 +7130,19 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/projects/{project_id}/security-scans/{scan_id}/findings (the `ListSecurityScanFindings` operationId).
 	ListSecurityScanFindingsWithResponse(ctx context.Context, projectId string, scanId string, params *ListSecurityScanFindingsParams, reqEditors ...RequestEditorFn) (*ListSecurityScanFindingsResponse, error)
 
+	// GetTokenWithResponse Get current token
+	//
+	// **Plan:** `Business or higher`
+	//
+	// **Scope:** none
+	//
+	// Describes the API key that authenticated this request: its granted scopes and its owner. A write scope also allows the matching read scope. A key stored without a scope list returns every scope that key can use. The response does not include the credential secret. This endpoint does not accept a token to inspect in the request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/token (the `GetToken` operationId).
+	GetTokenWithResponse(ctx context.Context, params *GetTokenParams, reqEditors ...RequestEditorFn) (*GetTokenResponse, error)
+
 	// ListWorkspacesWithResponse List workspaces
 	//
 	// **Plan:** `Business or higher`
@@ -7174,23 +7383,23 @@ type ListProjectsResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *ProjectSummaryPage
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *ListProjectsResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -7219,22 +7428,22 @@ func (r ListProjectsResponse) GetJSON200() *ProjectSummaryPage {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r ListProjectsResponse) GetJSON400() *ErrorResponse {
+func (r ListProjectsResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r ListProjectsResponse) GetJSON401() *ErrorResponse {
+func (r ListProjectsResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r ListProjectsResponse) GetJSON402() *ErrorResponse {
+func (r ListProjectsResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r ListProjectsResponse) GetJSON403() *ErrorResponse {
+func (r ListProjectsResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -7244,22 +7453,22 @@ func (r ListProjectsResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r ListProjectsResponse) GetJSON406() *ErrorResponse {
+func (r ListProjectsResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r ListProjectsResponse) GetJSON429() *ErrorResponse {
+func (r ListProjectsResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r ListProjectsResponse) GetJSON503() *ErrorResponse {
+func (r ListProjectsResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r ListProjectsResponse) GetJSONDefault() *ErrorResponse {
+func (r ListProjectsResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -7410,23 +7619,23 @@ type DeleteProjectResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers204 the parsed response headers for an HTTP 204 response
 	Headers204 *DeleteProjectResponse204Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -7450,22 +7659,22 @@ type DeleteProjectResponse struct {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r DeleteProjectResponse) GetJSON400() *ErrorResponse {
+func (r DeleteProjectResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r DeleteProjectResponse) GetJSON401() *ErrorResponse {
+func (r DeleteProjectResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r DeleteProjectResponse) GetJSON402() *ErrorResponse {
+func (r DeleteProjectResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r DeleteProjectResponse) GetJSON403() *ErrorResponse {
+func (r DeleteProjectResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -7475,22 +7684,22 @@ func (r DeleteProjectResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r DeleteProjectResponse) GetJSON406() *ErrorResponse {
+func (r DeleteProjectResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r DeleteProjectResponse) GetJSON429() *ErrorResponse {
+func (r DeleteProjectResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r DeleteProjectResponse) GetJSON503() *ErrorResponse {
+func (r DeleteProjectResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r DeleteProjectResponse) GetJSONDefault() *ErrorResponse {
+func (r DeleteProjectResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -7643,23 +7852,23 @@ type GetProjectResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *Project
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetProjectResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -7688,22 +7897,22 @@ func (r GetProjectResponse) GetJSON200() *Project {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetProjectResponse) GetJSON400() *ErrorResponse {
+func (r GetProjectResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetProjectResponse) GetJSON401() *ErrorResponse {
+func (r GetProjectResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r GetProjectResponse) GetJSON402() *ErrorResponse {
+func (r GetProjectResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetProjectResponse) GetJSON403() *ErrorResponse {
+func (r GetProjectResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -7713,22 +7922,22 @@ func (r GetProjectResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r GetProjectResponse) GetJSON406() *ErrorResponse {
+func (r GetProjectResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r GetProjectResponse) GetJSON429() *ErrorResponse {
+func (r GetProjectResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetProjectResponse) GetJSON503() *ErrorResponse {
+func (r GetProjectResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetProjectResponse) GetJSONDefault() *ErrorResponse {
+func (r GetProjectResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -7881,23 +8090,23 @@ type UpdateProjectResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *Project
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *UpdateProjectResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -7926,22 +8135,22 @@ func (r UpdateProjectResponse) GetJSON200() *Project {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r UpdateProjectResponse) GetJSON400() *ErrorResponse {
+func (r UpdateProjectResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r UpdateProjectResponse) GetJSON401() *ErrorResponse {
+func (r UpdateProjectResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r UpdateProjectResponse) GetJSON402() *ErrorResponse {
+func (r UpdateProjectResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r UpdateProjectResponse) GetJSON403() *ErrorResponse {
+func (r UpdateProjectResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -7951,22 +8160,22 @@ func (r UpdateProjectResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r UpdateProjectResponse) GetJSON406() *ErrorResponse {
+func (r UpdateProjectResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r UpdateProjectResponse) GetJSON429() *ErrorResponse {
+func (r UpdateProjectResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r UpdateProjectResponse) GetJSON503() *ErrorResponse {
+func (r UpdateProjectResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UpdateProjectResponse) GetJSONDefault() *ErrorResponse {
+func (r UpdateProjectResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -8119,23 +8328,23 @@ type GetProjectAnalyticsResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *ProjectAnalytics
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetProjectAnalyticsResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -8164,22 +8373,22 @@ func (r GetProjectAnalyticsResponse) GetJSON200() *ProjectAnalytics {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetProjectAnalyticsResponse) GetJSON400() *ErrorResponse {
+func (r GetProjectAnalyticsResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetProjectAnalyticsResponse) GetJSON401() *ErrorResponse {
+func (r GetProjectAnalyticsResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r GetProjectAnalyticsResponse) GetJSON402() *ErrorResponse {
+func (r GetProjectAnalyticsResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetProjectAnalyticsResponse) GetJSON403() *ErrorResponse {
+func (r GetProjectAnalyticsResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -8189,22 +8398,22 @@ func (r GetProjectAnalyticsResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r GetProjectAnalyticsResponse) GetJSON406() *ErrorResponse {
+func (r GetProjectAnalyticsResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r GetProjectAnalyticsResponse) GetJSON429() *ErrorResponse {
+func (r GetProjectAnalyticsResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetProjectAnalyticsResponse) GetJSON503() *ErrorResponse {
+func (r GetProjectAnalyticsResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetProjectAnalyticsResponse) GetJSONDefault() *ErrorResponse {
+func (r GetProjectAnalyticsResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -8357,23 +8566,23 @@ type GetProjectAnalyticsBreakdownsResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *ProjectAnalyticsBreakdowns
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetProjectAnalyticsBreakdownsResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -8402,22 +8611,22 @@ func (r GetProjectAnalyticsBreakdownsResponse) GetJSON200() *ProjectAnalyticsBre
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetProjectAnalyticsBreakdownsResponse) GetJSON400() *ErrorResponse {
+func (r GetProjectAnalyticsBreakdownsResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetProjectAnalyticsBreakdownsResponse) GetJSON401() *ErrorResponse {
+func (r GetProjectAnalyticsBreakdownsResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r GetProjectAnalyticsBreakdownsResponse) GetJSON402() *ErrorResponse {
+func (r GetProjectAnalyticsBreakdownsResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetProjectAnalyticsBreakdownsResponse) GetJSON403() *ErrorResponse {
+func (r GetProjectAnalyticsBreakdownsResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -8427,22 +8636,22 @@ func (r GetProjectAnalyticsBreakdownsResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r GetProjectAnalyticsBreakdownsResponse) GetJSON406() *ErrorResponse {
+func (r GetProjectAnalyticsBreakdownsResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r GetProjectAnalyticsBreakdownsResponse) GetJSON429() *ErrorResponse {
+func (r GetProjectAnalyticsBreakdownsResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetProjectAnalyticsBreakdownsResponse) GetJSON503() *ErrorResponse {
+func (r GetProjectAnalyticsBreakdownsResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetProjectAnalyticsBreakdownsResponse) GetJSONDefault() *ErrorResponse {
+func (r GetProjectAnalyticsBreakdownsResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -8595,23 +8804,23 @@ type GetProjectRealtimeAnalyticsResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *ProjectRealtimeAnalytics
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetProjectRealtimeAnalyticsResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -8640,22 +8849,22 @@ func (r GetProjectRealtimeAnalyticsResponse) GetJSON200() *ProjectRealtimeAnalyt
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetProjectRealtimeAnalyticsResponse) GetJSON400() *ErrorResponse {
+func (r GetProjectRealtimeAnalyticsResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetProjectRealtimeAnalyticsResponse) GetJSON401() *ErrorResponse {
+func (r GetProjectRealtimeAnalyticsResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r GetProjectRealtimeAnalyticsResponse) GetJSON402() *ErrorResponse {
+func (r GetProjectRealtimeAnalyticsResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetProjectRealtimeAnalyticsResponse) GetJSON403() *ErrorResponse {
+func (r GetProjectRealtimeAnalyticsResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -8665,22 +8874,22 @@ func (r GetProjectRealtimeAnalyticsResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r GetProjectRealtimeAnalyticsResponse) GetJSON406() *ErrorResponse {
+func (r GetProjectRealtimeAnalyticsResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r GetProjectRealtimeAnalyticsResponse) GetJSON429() *ErrorResponse {
+func (r GetProjectRealtimeAnalyticsResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetProjectRealtimeAnalyticsResponse) GetJSON503() *ErrorResponse {
+func (r GetProjectRealtimeAnalyticsResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetProjectRealtimeAnalyticsResponse) GetJSONDefault() *ErrorResponse {
+func (r GetProjectRealtimeAnalyticsResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -8833,23 +9042,23 @@ type ListProjectCollaboratorsResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *ProjectCollaboratorPage
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *ListProjectCollaboratorsResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -8878,22 +9087,22 @@ func (r ListProjectCollaboratorsResponse) GetJSON200() *ProjectCollaboratorPage 
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r ListProjectCollaboratorsResponse) GetJSON400() *ErrorResponse {
+func (r ListProjectCollaboratorsResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r ListProjectCollaboratorsResponse) GetJSON401() *ErrorResponse {
+func (r ListProjectCollaboratorsResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r ListProjectCollaboratorsResponse) GetJSON402() *ErrorResponse {
+func (r ListProjectCollaboratorsResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r ListProjectCollaboratorsResponse) GetJSON403() *ErrorResponse {
+func (r ListProjectCollaboratorsResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -8903,22 +9112,22 @@ func (r ListProjectCollaboratorsResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r ListProjectCollaboratorsResponse) GetJSON406() *ErrorResponse {
+func (r ListProjectCollaboratorsResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r ListProjectCollaboratorsResponse) GetJSON429() *ErrorResponse {
+func (r ListProjectCollaboratorsResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r ListProjectCollaboratorsResponse) GetJSON503() *ErrorResponse {
+func (r ListProjectCollaboratorsResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r ListProjectCollaboratorsResponse) GetJSONDefault() *ErrorResponse {
+func (r ListProjectCollaboratorsResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -9071,23 +9280,23 @@ type CreateEmbedUrlResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *CreateEmbedURLResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *CreateEmbedUrlResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -9116,22 +9325,22 @@ func (r CreateEmbedUrlResponse) GetJSON200() *CreateEmbedURLResponse {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r CreateEmbedUrlResponse) GetJSON400() *ErrorResponse {
+func (r CreateEmbedUrlResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r CreateEmbedUrlResponse) GetJSON401() *ErrorResponse {
+func (r CreateEmbedUrlResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r CreateEmbedUrlResponse) GetJSON402() *ErrorResponse {
+func (r CreateEmbedUrlResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r CreateEmbedUrlResponse) GetJSON403() *ErrorResponse {
+func (r CreateEmbedUrlResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -9141,22 +9350,22 @@ func (r CreateEmbedUrlResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r CreateEmbedUrlResponse) GetJSON406() *ErrorResponse {
+func (r CreateEmbedUrlResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r CreateEmbedUrlResponse) GetJSON429() *ErrorResponse {
+func (r CreateEmbedUrlResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r CreateEmbedUrlResponse) GetJSON503() *ErrorResponse {
+func (r CreateEmbedUrlResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r CreateEmbedUrlResponse) GetJSONDefault() *ErrorResponse {
+func (r CreateEmbedUrlResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -9309,23 +9518,23 @@ type ListPiiLabelsResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *PiiLabelPage
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *ListPiiLabelsResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -9354,22 +9563,22 @@ func (r ListPiiLabelsResponse) GetJSON200() *PiiLabelPage {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r ListPiiLabelsResponse) GetJSON400() *ErrorResponse {
+func (r ListPiiLabelsResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r ListPiiLabelsResponse) GetJSON401() *ErrorResponse {
+func (r ListPiiLabelsResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r ListPiiLabelsResponse) GetJSON402() *ErrorResponse {
+func (r ListPiiLabelsResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r ListPiiLabelsResponse) GetJSON403() *ErrorResponse {
+func (r ListPiiLabelsResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -9379,22 +9588,22 @@ func (r ListPiiLabelsResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r ListPiiLabelsResponse) GetJSON406() *ErrorResponse {
+func (r ListPiiLabelsResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r ListPiiLabelsResponse) GetJSON429() *ErrorResponse {
+func (r ListPiiLabelsResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r ListPiiLabelsResponse) GetJSON503() *ErrorResponse {
+func (r ListPiiLabelsResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r ListPiiLabelsResponse) GetJSONDefault() *ErrorResponse {
+func (r ListPiiLabelsResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -9545,23 +9754,23 @@ type UnpublishProjectResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers204 the parsed response headers for an HTTP 204 response
 	Headers204 *UnpublishProjectResponse204Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -9585,22 +9794,22 @@ type UnpublishProjectResponse struct {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r UnpublishProjectResponse) GetJSON400() *ErrorResponse {
+func (r UnpublishProjectResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r UnpublishProjectResponse) GetJSON401() *ErrorResponse {
+func (r UnpublishProjectResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r UnpublishProjectResponse) GetJSON402() *ErrorResponse {
+func (r UnpublishProjectResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r UnpublishProjectResponse) GetJSON403() *ErrorResponse {
+func (r UnpublishProjectResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -9610,22 +9819,22 @@ func (r UnpublishProjectResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r UnpublishProjectResponse) GetJSON406() *ErrorResponse {
+func (r UnpublishProjectResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r UnpublishProjectResponse) GetJSON429() *ErrorResponse {
+func (r UnpublishProjectResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r UnpublishProjectResponse) GetJSON503() *ErrorResponse {
+func (r UnpublishProjectResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UnpublishProjectResponse) GetJSONDefault() *ErrorResponse {
+func (r UnpublishProjectResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -9778,23 +9987,23 @@ type UpdatePublishSettingsResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *PublishSettings
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *UpdatePublishSettingsResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -9823,22 +10032,22 @@ func (r UpdatePublishSettingsResponse) GetJSON200() *PublishSettings {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r UpdatePublishSettingsResponse) GetJSON400() *ErrorResponse {
+func (r UpdatePublishSettingsResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r UpdatePublishSettingsResponse) GetJSON401() *ErrorResponse {
+func (r UpdatePublishSettingsResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r UpdatePublishSettingsResponse) GetJSON402() *ErrorResponse {
+func (r UpdatePublishSettingsResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r UpdatePublishSettingsResponse) GetJSON403() *ErrorResponse {
+func (r UpdatePublishSettingsResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -9848,22 +10057,22 @@ func (r UpdatePublishSettingsResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r UpdatePublishSettingsResponse) GetJSON406() *ErrorResponse {
+func (r UpdatePublishSettingsResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r UpdatePublishSettingsResponse) GetJSON429() *ErrorResponse {
+func (r UpdatePublishSettingsResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r UpdatePublishSettingsResponse) GetJSON503() *ErrorResponse {
+func (r UpdatePublishSettingsResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UpdatePublishSettingsResponse) GetJSONDefault() *ErrorResponse {
+func (r UpdatePublishSettingsResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -10017,23 +10226,23 @@ type PublishProjectResponse struct {
 	// JSON202 the response for an HTTP 202 `application/json` response
 	JSON202 *Deployment
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers202 the parsed response headers for an HTTP 202 response
 	Headers202 *PublishProjectResponse202Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -10062,22 +10271,22 @@ func (r PublishProjectResponse) GetJSON202() *Deployment {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r PublishProjectResponse) GetJSON400() *ErrorResponse {
+func (r PublishProjectResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r PublishProjectResponse) GetJSON401() *ErrorResponse {
+func (r PublishProjectResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r PublishProjectResponse) GetJSON402() *ErrorResponse {
+func (r PublishProjectResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r PublishProjectResponse) GetJSON403() *ErrorResponse {
+func (r PublishProjectResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -10087,22 +10296,22 @@ func (r PublishProjectResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r PublishProjectResponse) GetJSON406() *ErrorResponse {
+func (r PublishProjectResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r PublishProjectResponse) GetJSON429() *ErrorResponse {
+func (r PublishProjectResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r PublishProjectResponse) GetJSON503() *ErrorResponse {
+func (r PublishProjectResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r PublishProjectResponse) GetJSONDefault() *ErrorResponse {
+func (r PublishProjectResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -10255,23 +10464,23 @@ type GetDeploymentResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *Deployment
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetDeploymentResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -10300,22 +10509,22 @@ func (r GetDeploymentResponse) GetJSON200() *Deployment {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetDeploymentResponse) GetJSON400() *ErrorResponse {
+func (r GetDeploymentResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetDeploymentResponse) GetJSON401() *ErrorResponse {
+func (r GetDeploymentResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r GetDeploymentResponse) GetJSON402() *ErrorResponse {
+func (r GetDeploymentResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetDeploymentResponse) GetJSON403() *ErrorResponse {
+func (r GetDeploymentResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -10325,22 +10534,22 @@ func (r GetDeploymentResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r GetDeploymentResponse) GetJSON406() *ErrorResponse {
+func (r GetDeploymentResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r GetDeploymentResponse) GetJSON429() *ErrorResponse {
+func (r GetDeploymentResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetDeploymentResponse) GetJSON503() *ErrorResponse {
+func (r GetDeploymentResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetDeploymentResponse) GetJSONDefault() *ErrorResponse {
+func (r GetDeploymentResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -10493,23 +10702,23 @@ type ListSecurityScansResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *SecurityScanPage
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *ListSecurityScansResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -10538,22 +10747,22 @@ func (r ListSecurityScansResponse) GetJSON200() *SecurityScanPage {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r ListSecurityScansResponse) GetJSON400() *ErrorResponse {
+func (r ListSecurityScansResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r ListSecurityScansResponse) GetJSON401() *ErrorResponse {
+func (r ListSecurityScansResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r ListSecurityScansResponse) GetJSON402() *ErrorResponse {
+func (r ListSecurityScansResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r ListSecurityScansResponse) GetJSON403() *ErrorResponse {
+func (r ListSecurityScansResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -10563,22 +10772,22 @@ func (r ListSecurityScansResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r ListSecurityScansResponse) GetJSON406() *ErrorResponse {
+func (r ListSecurityScansResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r ListSecurityScansResponse) GetJSON429() *ErrorResponse {
+func (r ListSecurityScansResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r ListSecurityScansResponse) GetJSON503() *ErrorResponse {
+func (r ListSecurityScansResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r ListSecurityScansResponse) GetJSONDefault() *ErrorResponse {
+func (r ListSecurityScansResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -10731,23 +10940,23 @@ type GetSecurityScanResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *SecurityScan
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetSecurityScanResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -10776,22 +10985,22 @@ func (r GetSecurityScanResponse) GetJSON200() *SecurityScan {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetSecurityScanResponse) GetJSON400() *ErrorResponse {
+func (r GetSecurityScanResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetSecurityScanResponse) GetJSON401() *ErrorResponse {
+func (r GetSecurityScanResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r GetSecurityScanResponse) GetJSON402() *ErrorResponse {
+func (r GetSecurityScanResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetSecurityScanResponse) GetJSON403() *ErrorResponse {
+func (r GetSecurityScanResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -10801,22 +11010,22 @@ func (r GetSecurityScanResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r GetSecurityScanResponse) GetJSON406() *ErrorResponse {
+func (r GetSecurityScanResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r GetSecurityScanResponse) GetJSON429() *ErrorResponse {
+func (r GetSecurityScanResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetSecurityScanResponse) GetJSON503() *ErrorResponse {
+func (r GetSecurityScanResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetSecurityScanResponse) GetJSONDefault() *ErrorResponse {
+func (r GetSecurityScanResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -10969,23 +11178,23 @@ type ListSecurityScanFindingsResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *SecurityFindingPage
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *ListSecurityScanFindingsResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -11014,22 +11223,22 @@ func (r ListSecurityScanFindingsResponse) GetJSON200() *SecurityFindingPage {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r ListSecurityScanFindingsResponse) GetJSON400() *ErrorResponse {
+func (r ListSecurityScanFindingsResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r ListSecurityScanFindingsResponse) GetJSON401() *ErrorResponse {
+func (r ListSecurityScanFindingsResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r ListSecurityScanFindingsResponse) GetJSON402() *ErrorResponse {
+func (r ListSecurityScanFindingsResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r ListSecurityScanFindingsResponse) GetJSON403() *ErrorResponse {
+func (r ListSecurityScanFindingsResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -11039,22 +11248,22 @@ func (r ListSecurityScanFindingsResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r ListSecurityScanFindingsResponse) GetJSON406() *ErrorResponse {
+func (r ListSecurityScanFindingsResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r ListSecurityScanFindingsResponse) GetJSON429() *ErrorResponse {
+func (r ListSecurityScanFindingsResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r ListSecurityScanFindingsResponse) GetJSON503() *ErrorResponse {
+func (r ListSecurityScanFindingsResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r ListSecurityScanFindingsResponse) GetJSONDefault() *ErrorResponse {
+func (r ListSecurityScanFindingsResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -11081,6 +11290,223 @@ func (r ListSecurityScanFindingsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ListSecurityScanFindingsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetTokenResponse200Headers the declared response headers of an HTTP 200 response for GetToken
+type GetTokenResponse200Headers struct {
+	LovableBeta                       *string
+	LovableVersion                    *string
+	XLovableUnknownQueryParams        *string
+	XLovableUnknownQueryParamsOmitted *int
+	XRateLimitLimit                   *int
+	XRateLimitRemaining               *int
+	XRateLimitReset                   *int
+	XRequestId                        *string
+}
+
+// GetTokenResponse400Headers the declared response headers of an HTTP 400 response for GetToken
+type GetTokenResponse400Headers struct {
+	LovableBeta                       *string
+	LovableVersion                    *string
+	XLovableUnknownQueryParams        *string
+	XLovableUnknownQueryParamsOmitted *int
+	XRateLimitLimit                   *int
+	XRateLimitRemaining               *int
+	XRateLimitReset                   *int
+	XRequestId                        *string
+}
+
+// GetTokenResponse401Headers the declared response headers of an HTTP 401 response for GetToken
+type GetTokenResponse401Headers struct {
+	WWWAuthenticate                   *string
+	XLovableUnknownQueryParams        *string
+	XLovableUnknownQueryParamsOmitted *int
+	XRateLimitLimit                   *int
+	XRateLimitRemaining               *int
+	XRateLimitReset                   *int
+	XRequestId                        *string
+}
+
+// GetTokenResponse402Headers the declared response headers of an HTTP 402 response for GetToken
+type GetTokenResponse402Headers struct {
+	XLovableUnknownQueryParams        *string
+	XLovableUnknownQueryParamsOmitted *int
+	XRateLimitLimit                   *int
+	XRateLimitRemaining               *int
+	XRateLimitReset                   *int
+	XRequestId                        *string
+}
+
+// GetTokenResponse403Headers the declared response headers of an HTTP 403 response for GetToken
+type GetTokenResponse403Headers struct {
+	XLovableUnknownQueryParams        *string
+	XLovableUnknownQueryParamsOmitted *int
+	XRateLimitLimit                   *int
+	XRateLimitRemaining               *int
+	XRateLimitReset                   *int
+	XRequestId                        *string
+}
+
+// GetTokenResponse406Headers the declared response headers of an HTTP 406 response for GetToken
+type GetTokenResponse406Headers struct {
+	LovableBeta                       *string
+	LovableVersion                    *string
+	XLovableUnknownQueryParams        *string
+	XLovableUnknownQueryParamsOmitted *int
+	XRateLimitLimit                   *int
+	XRateLimitRemaining               *int
+	XRateLimitReset                   *int
+	XRequestId                        *string
+}
+
+// GetTokenResponse429Headers the declared response headers of an HTTP 429 response for GetToken
+type GetTokenResponse429Headers struct {
+	RetryAfter                        *int
+	XLovableUnknownQueryParams        *string
+	XLovableUnknownQueryParamsOmitted *int
+	XRateLimitLimit                   *int
+	XRateLimitRemaining               *int
+	XRateLimitReset                   *int
+	XRequestId                        *string
+}
+
+// GetTokenResponse503Headers the declared response headers of an HTTP 503 response for GetToken
+type GetTokenResponse503Headers struct {
+	LovableBeta                       *string
+	LovableVersion                    *string
+	XLovableUnknownQueryParams        *string
+	XLovableUnknownQueryParamsOmitted *int
+	XRateLimitLimit                   *int
+	XRateLimitRemaining               *int
+	XRateLimitReset                   *int
+	XRequestId                        *string
+}
+
+// GetTokenResponseDefaultHeaders the declared response headers of an HTTP default response for GetToken
+type GetTokenResponseDefaultHeaders struct {
+	LovableBeta                       *string
+	LovableVersion                    *string
+	XLovableUnknownQueryParams        *string
+	XLovableUnknownQueryParamsOmitted *int
+	XRateLimitLimit                   *int
+	XRateLimitRemaining               *int
+	XRateLimitReset                   *int
+	XRequestId                        *string
+}
+
+type GetTokenResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Token
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *PaymentRequired
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON406 the response for an HTTP 406 `application/json` response
+	JSON406 *NotAcceptable
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ServiceUnavailable
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *DefaultError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetTokenResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetTokenResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetTokenResponse401Headers
+	// Headers402 the parsed response headers for an HTTP 402 response
+	Headers402 *GetTokenResponse402Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetTokenResponse403Headers
+	// Headers406 the parsed response headers for an HTTP 406 response
+	Headers406 *GetTokenResponse406Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *GetTokenResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *GetTokenResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetTokenResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetTokenResponse) GetJSON200() *Token {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetTokenResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetTokenResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r GetTokenResponse) GetJSON402() *PaymentRequired {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetTokenResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON406 returns the response for an HTTP 406 `application/json` response
+func (r GetTokenResponse) GetJSON406() *NotAcceptable {
+	return r.JSON406
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetTokenResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetTokenResponse) GetJSON503() *ServiceUnavailable {
+	return r.JSON503
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetTokenResponse) GetJSONDefault() *DefaultError {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetTokenResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetTokenResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetTokenResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetTokenResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -11195,21 +11621,21 @@ type ListWorkspacesResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *WorkspacePage
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *ListWorkspacesResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -11236,42 +11662,42 @@ func (r ListWorkspacesResponse) GetJSON200() *WorkspacePage {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r ListWorkspacesResponse) GetJSON400() *ErrorResponse {
+func (r ListWorkspacesResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r ListWorkspacesResponse) GetJSON401() *ErrorResponse {
+func (r ListWorkspacesResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r ListWorkspacesResponse) GetJSON402() *ErrorResponse {
+func (r ListWorkspacesResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r ListWorkspacesResponse) GetJSON403() *ErrorResponse {
+func (r ListWorkspacesResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r ListWorkspacesResponse) GetJSON406() *ErrorResponse {
+func (r ListWorkspacesResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r ListWorkspacesResponse) GetJSON429() *ErrorResponse {
+func (r ListWorkspacesResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r ListWorkspacesResponse) GetJSON503() *ErrorResponse {
+func (r ListWorkspacesResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r ListWorkspacesResponse) GetJSONDefault() *ErrorResponse {
+func (r ListWorkspacesResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -11424,23 +11850,23 @@ type GetWorkspaceResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *Workspace
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetWorkspaceResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -11469,22 +11895,22 @@ func (r GetWorkspaceResponse) GetJSON200() *Workspace {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetWorkspaceResponse) GetJSON400() *ErrorResponse {
+func (r GetWorkspaceResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetWorkspaceResponse) GetJSON401() *ErrorResponse {
+func (r GetWorkspaceResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r GetWorkspaceResponse) GetJSON402() *ErrorResponse {
+func (r GetWorkspaceResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetWorkspaceResponse) GetJSON403() *ErrorResponse {
+func (r GetWorkspaceResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -11494,22 +11920,22 @@ func (r GetWorkspaceResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r GetWorkspaceResponse) GetJSON406() *ErrorResponse {
+func (r GetWorkspaceResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r GetWorkspaceResponse) GetJSON429() *ErrorResponse {
+func (r GetWorkspaceResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetWorkspaceResponse) GetJSON503() *ErrorResponse {
+func (r GetWorkspaceResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetWorkspaceResponse) GetJSONDefault() *ErrorResponse {
+func (r GetWorkspaceResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -11662,23 +12088,23 @@ type GetWorkspaceAnalyticsResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *WorkspaceAnalytics
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetWorkspaceAnalyticsResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -11707,22 +12133,22 @@ func (r GetWorkspaceAnalyticsResponse) GetJSON200() *WorkspaceAnalytics {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetWorkspaceAnalyticsResponse) GetJSON400() *ErrorResponse {
+func (r GetWorkspaceAnalyticsResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetWorkspaceAnalyticsResponse) GetJSON401() *ErrorResponse {
+func (r GetWorkspaceAnalyticsResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r GetWorkspaceAnalyticsResponse) GetJSON402() *ErrorResponse {
+func (r GetWorkspaceAnalyticsResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetWorkspaceAnalyticsResponse) GetJSON403() *ErrorResponse {
+func (r GetWorkspaceAnalyticsResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -11732,22 +12158,22 @@ func (r GetWorkspaceAnalyticsResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r GetWorkspaceAnalyticsResponse) GetJSON406() *ErrorResponse {
+func (r GetWorkspaceAnalyticsResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r GetWorkspaceAnalyticsResponse) GetJSON429() *ErrorResponse {
+func (r GetWorkspaceAnalyticsResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetWorkspaceAnalyticsResponse) GetJSON503() *ErrorResponse {
+func (r GetWorkspaceAnalyticsResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetWorkspaceAnalyticsResponse) GetJSONDefault() *ErrorResponse {
+func (r GetWorkspaceAnalyticsResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -11900,23 +12326,23 @@ type ListWorkspaceFoldersResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *WorkspaceFolderPage
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *ListWorkspaceFoldersResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -11945,22 +12371,22 @@ func (r ListWorkspaceFoldersResponse) GetJSON200() *WorkspaceFolderPage {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r ListWorkspaceFoldersResponse) GetJSON400() *ErrorResponse {
+func (r ListWorkspaceFoldersResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r ListWorkspaceFoldersResponse) GetJSON401() *ErrorResponse {
+func (r ListWorkspaceFoldersResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r ListWorkspaceFoldersResponse) GetJSON402() *ErrorResponse {
+func (r ListWorkspaceFoldersResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r ListWorkspaceFoldersResponse) GetJSON403() *ErrorResponse {
+func (r ListWorkspaceFoldersResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -11970,22 +12396,22 @@ func (r ListWorkspaceFoldersResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r ListWorkspaceFoldersResponse) GetJSON406() *ErrorResponse {
+func (r ListWorkspaceFoldersResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r ListWorkspaceFoldersResponse) GetJSON429() *ErrorResponse {
+func (r ListWorkspaceFoldersResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r ListWorkspaceFoldersResponse) GetJSON503() *ErrorResponse {
+func (r ListWorkspaceFoldersResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r ListWorkspaceFoldersResponse) GetJSONDefault() *ErrorResponse {
+func (r ListWorkspaceFoldersResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -12138,23 +12564,23 @@ type ListWorkspaceGroupsResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *WorkspaceGroupPage
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *ListWorkspaceGroupsResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -12183,22 +12609,22 @@ func (r ListWorkspaceGroupsResponse) GetJSON200() *WorkspaceGroupPage {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r ListWorkspaceGroupsResponse) GetJSON400() *ErrorResponse {
+func (r ListWorkspaceGroupsResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r ListWorkspaceGroupsResponse) GetJSON401() *ErrorResponse {
+func (r ListWorkspaceGroupsResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r ListWorkspaceGroupsResponse) GetJSON402() *ErrorResponse {
+func (r ListWorkspaceGroupsResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r ListWorkspaceGroupsResponse) GetJSON403() *ErrorResponse {
+func (r ListWorkspaceGroupsResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -12208,22 +12634,22 @@ func (r ListWorkspaceGroupsResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r ListWorkspaceGroupsResponse) GetJSON406() *ErrorResponse {
+func (r ListWorkspaceGroupsResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r ListWorkspaceGroupsResponse) GetJSON429() *ErrorResponse {
+func (r ListWorkspaceGroupsResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r ListWorkspaceGroupsResponse) GetJSON503() *ErrorResponse {
+func (r ListWorkspaceGroupsResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r ListWorkspaceGroupsResponse) GetJSONDefault() *ErrorResponse {
+func (r ListWorkspaceGroupsResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -12376,23 +12802,23 @@ type ListWorkspaceMembersResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *WorkspaceMemberPage
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *ListWorkspaceMembersResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -12421,22 +12847,22 @@ func (r ListWorkspaceMembersResponse) GetJSON200() *WorkspaceMemberPage {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r ListWorkspaceMembersResponse) GetJSON400() *ErrorResponse {
+func (r ListWorkspaceMembersResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r ListWorkspaceMembersResponse) GetJSON401() *ErrorResponse {
+func (r ListWorkspaceMembersResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r ListWorkspaceMembersResponse) GetJSON402() *ErrorResponse {
+func (r ListWorkspaceMembersResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r ListWorkspaceMembersResponse) GetJSON403() *ErrorResponse {
+func (r ListWorkspaceMembersResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -12446,22 +12872,22 @@ func (r ListWorkspaceMembersResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r ListWorkspaceMembersResponse) GetJSON406() *ErrorResponse {
+func (r ListWorkspaceMembersResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r ListWorkspaceMembersResponse) GetJSON429() *ErrorResponse {
+func (r ListWorkspaceMembersResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r ListWorkspaceMembersResponse) GetJSON503() *ErrorResponse {
+func (r ListWorkspaceMembersResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r ListWorkspaceMembersResponse) GetJSONDefault() *ErrorResponse {
+func (r ListWorkspaceMembersResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -12616,21 +13042,21 @@ type GetWorkspaceMemberResponse struct {
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *ErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetWorkspaceMemberResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -12664,17 +13090,17 @@ func (r GetWorkspaceMemberResponse) GetJSON400() *ErrorResponse {
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetWorkspaceMemberResponse) GetJSON401() *ErrorResponse {
+func (r GetWorkspaceMemberResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r GetWorkspaceMemberResponse) GetJSON402() *ErrorResponse {
+func (r GetWorkspaceMemberResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetWorkspaceMemberResponse) GetJSON403() *ErrorResponse {
+func (r GetWorkspaceMemberResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -12684,22 +13110,22 @@ func (r GetWorkspaceMemberResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r GetWorkspaceMemberResponse) GetJSON406() *ErrorResponse {
+func (r GetWorkspaceMemberResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r GetWorkspaceMemberResponse) GetJSON429() *ErrorResponse {
+func (r GetWorkspaceMemberResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetWorkspaceMemberResponse) GetJSON503() *ErrorResponse {
+func (r GetWorkspaceMemberResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetWorkspaceMemberResponse) GetJSONDefault() *ErrorResponse {
+func (r GetWorkspaceMemberResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -12852,23 +13278,23 @@ type GetSecurityInsightsResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *WorkspaceInsights
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetSecurityInsightsResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -12897,22 +13323,22 @@ func (r GetSecurityInsightsResponse) GetJSON200() *WorkspaceInsights {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetSecurityInsightsResponse) GetJSON400() *ErrorResponse {
+func (r GetSecurityInsightsResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetSecurityInsightsResponse) GetJSON401() *ErrorResponse {
+func (r GetSecurityInsightsResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r GetSecurityInsightsResponse) GetJSON402() *ErrorResponse {
+func (r GetSecurityInsightsResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetSecurityInsightsResponse) GetJSON403() *ErrorResponse {
+func (r GetSecurityInsightsResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -12922,22 +13348,22 @@ func (r GetSecurityInsightsResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r GetSecurityInsightsResponse) GetJSON406() *ErrorResponse {
+func (r GetSecurityInsightsResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r GetSecurityInsightsResponse) GetJSON429() *ErrorResponse {
+func (r GetSecurityInsightsResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetSecurityInsightsResponse) GetJSON503() *ErrorResponse {
+func (r GetSecurityInsightsResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetSecurityInsightsResponse) GetJSONDefault() *ErrorResponse {
+func (r GetSecurityInsightsResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -13090,23 +13516,23 @@ type ListSecurityInsightProjectsResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *WorkspaceInsightsProjectPage
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse
+	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
+	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
-	JSON402 *ErrorResponse
+	JSON402 *PaymentRequired
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON406 the response for an HTTP 406 `application/json` response
-	JSON406 *ErrorResponse
+	JSON406 *NotAcceptable
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ErrorResponse
+	JSON429 *TooManyRequests
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ErrorResponse
+	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorResponse
+	JSONDefault *DefaultError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *ListSecurityInsightProjectsResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -13135,22 +13561,22 @@ func (r ListSecurityInsightProjectsResponse) GetJSON200() *WorkspaceInsightsProj
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r ListSecurityInsightProjectsResponse) GetJSON400() *ErrorResponse {
+func (r ListSecurityInsightProjectsResponse) GetJSON400() *BadRequest {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r ListSecurityInsightProjectsResponse) GetJSON401() *ErrorResponse {
+func (r ListSecurityInsightProjectsResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
 }
 
 // GetJSON402 returns the response for an HTTP 402 `application/json` response
-func (r ListSecurityInsightProjectsResponse) GetJSON402() *ErrorResponse {
+func (r ListSecurityInsightProjectsResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r ListSecurityInsightProjectsResponse) GetJSON403() *ErrorResponse {
+func (r ListSecurityInsightProjectsResponse) GetJSON403() *Forbidden {
 	return r.JSON403
 }
 
@@ -13160,22 +13586,22 @@ func (r ListSecurityInsightProjectsResponse) GetJSON404() *ErrorResponse {
 }
 
 // GetJSON406 returns the response for an HTTP 406 `application/json` response
-func (r ListSecurityInsightProjectsResponse) GetJSON406() *ErrorResponse {
+func (r ListSecurityInsightProjectsResponse) GetJSON406() *NotAcceptable {
 	return r.JSON406
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r ListSecurityInsightProjectsResponse) GetJSON429() *ErrorResponse {
+func (r ListSecurityInsightProjectsResponse) GetJSON429() *TooManyRequests {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r ListSecurityInsightProjectsResponse) GetJSON503() *ErrorResponse {
+func (r ListSecurityInsightProjectsResponse) GetJSON503() *ServiceUnavailable {
 	return r.JSON503
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r ListSecurityInsightProjectsResponse) GetJSONDefault() *ErrorResponse {
+func (r ListSecurityInsightProjectsResponse) GetJSONDefault() *DefaultError {
 	return r.JSONDefault
 }
 
@@ -13621,6 +14047,25 @@ func (c *ClientWithResponses) ListSecurityScanFindingsWithResponse(ctx context.C
 	return ParseListSecurityScanFindingsResponse(rsp)
 }
 
+// GetTokenWithResponse Get current token
+//
+// **Plan:** `Business or higher`
+//
+// **Scope:** none
+//
+// Describes the API key that authenticated this request: its granted scopes and its owner. A write scope also allows the matching read scope. A key stored without a scope list returns every scope that key can use. The response does not include the credential secret. This endpoint does not accept a token to inspect in the request.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/token (the `GetToken` operationId).
+func (c *ClientWithResponses) GetTokenWithResponse(ctx context.Context, params *GetTokenParams, reqEditors ...RequestEditorFn) (*GetTokenResponse, error) {
+	rsp, err := c.GetToken(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetTokenResponse(rsp)
+}
+
 // ListWorkspacesWithResponse List workspaces
 //
 // **Plan:** `Business or higher`
@@ -13816,28 +14261,28 @@ func ParseListProjectsResponse(rsp *http.Response) (*ListProjectsResponse, error
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -13851,28 +14296,28 @@ func ParseListProjectsResponse(rsp *http.Response) (*ListProjectsResponse, error
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -14452,28 +14897,28 @@ func ParseDeleteProjectResponse(rsp *http.Response) (*DeleteProjectResponse, err
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -14487,28 +14932,28 @@ func ParseDeleteProjectResponse(rsp *http.Response) (*DeleteProjectResponse, err
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -15092,28 +15537,28 @@ func ParseGetProjectResponse(rsp *http.Response) (*GetProjectResponse, error) {
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -15127,28 +15572,28 @@ func ParseGetProjectResponse(rsp *http.Response) (*GetProjectResponse, error) {
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -15732,28 +16177,28 @@ func ParseUpdateProjectResponse(rsp *http.Response) (*UpdateProjectResponse, err
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -15767,28 +16212,28 @@ func ParseUpdateProjectResponse(rsp *http.Response) (*UpdateProjectResponse, err
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -16372,28 +16817,28 @@ func ParseGetProjectAnalyticsResponse(rsp *http.Response) (*GetProjectAnalyticsR
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -16407,28 +16852,28 @@ func ParseGetProjectAnalyticsResponse(rsp *http.Response) (*GetProjectAnalyticsR
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -17012,28 +17457,28 @@ func ParseGetProjectAnalyticsBreakdownsResponse(rsp *http.Response) (*GetProject
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -17047,28 +17492,28 @@ func ParseGetProjectAnalyticsBreakdownsResponse(rsp *http.Response) (*GetProject
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -17652,28 +18097,28 @@ func ParseGetProjectRealtimeAnalyticsResponse(rsp *http.Response) (*GetProjectRe
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -17687,28 +18132,28 @@ func ParseGetProjectRealtimeAnalyticsResponse(rsp *http.Response) (*GetProjectRe
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -18292,28 +18737,28 @@ func ParseListProjectCollaboratorsResponse(rsp *http.Response) (*ListProjectColl
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -18327,28 +18772,28 @@ func ParseListProjectCollaboratorsResponse(rsp *http.Response) (*ListProjectColl
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -18932,28 +19377,28 @@ func ParseCreateEmbedUrlResponse(rsp *http.Response) (*CreateEmbedUrlResponse, e
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -18967,28 +19412,28 @@ func ParseCreateEmbedUrlResponse(rsp *http.Response) (*CreateEmbedUrlResponse, e
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -19572,28 +20017,28 @@ func ParseListPiiLabelsResponse(rsp *http.Response) (*ListPiiLabelsResponse, err
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -19607,28 +20052,28 @@ func ParseListPiiLabelsResponse(rsp *http.Response) (*ListPiiLabelsResponse, err
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -20208,28 +20653,28 @@ func ParseUnpublishProjectResponse(rsp *http.Response) (*UnpublishProjectRespons
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -20243,28 +20688,28 @@ func ParseUnpublishProjectResponse(rsp *http.Response) (*UnpublishProjectRespons
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -20848,28 +21293,28 @@ func ParseUpdatePublishSettingsResponse(rsp *http.Response) (*UpdatePublishSetti
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -20883,28 +21328,28 @@ func ParseUpdatePublishSettingsResponse(rsp *http.Response) (*UpdatePublishSetti
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -21488,28 +21933,28 @@ func ParsePublishProjectResponse(rsp *http.Response) (*PublishProjectResponse, e
 		response.JSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -21523,28 +21968,28 @@ func ParsePublishProjectResponse(rsp *http.Response) (*PublishProjectResponse, e
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22135,28 +22580,28 @@ func ParseGetDeploymentResponse(rsp *http.Response) (*GetDeploymentResponse, err
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22170,28 +22615,28 @@ func ParseGetDeploymentResponse(rsp *http.Response) (*GetDeploymentResponse, err
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22775,28 +23220,28 @@ func ParseListSecurityScansResponse(rsp *http.Response) (*ListSecurityScansRespo
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22810,28 +23255,28 @@ func ParseListSecurityScansResponse(rsp *http.Response) (*ListSecurityScansRespo
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -23415,28 +23860,28 @@ func ParseGetSecurityScanResponse(rsp *http.Response) (*GetSecurityScanResponse,
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -23450,28 +23895,28 @@ func ParseGetSecurityScanResponse(rsp *http.Response) (*GetSecurityScanResponse,
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -24055,28 +24500,28 @@ func ParseListSecurityScanFindingsResponse(rsp *http.Response) (*ListSecuritySca
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -24090,28 +24535,28 @@ func ParseListSecurityScanFindingsResponse(rsp *http.Response) (*ListSecuritySca
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -24673,6 +25118,580 @@ func ParseListSecurityScanFindingsResponse(rsp *http.Response) (*ListSecuritySca
 	return response, nil
 }
 
+// ParseGetTokenResponse parses an HTTP response from a GetTokenWithResponse call
+func ParseGetTokenResponse(rsp *http.Response) (*GetTokenResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetTokenResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Token
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest PaymentRequired
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
+		var dest NotAcceptable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON406 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ServiceUnavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest DefaultError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetTokenResponse200Headers
+		if values := rsp.Header.Values("Lovable-Beta"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Lovable-Beta", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.LovableBeta = &value
+		}
+		if values := rsp.Header.Values("Lovable-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Lovable-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.LovableVersion = &value
+		}
+		if values := rsp.Header.Values("X-Lovable-Unknown-Query-Params"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Lovable-Unknown-Query-Params", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XLovableUnknownQueryParams = &value
+		}
+		if values := rsp.Header.Values("X-Lovable-Unknown-Query-Params-Omitted"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Lovable-Unknown-Query-Params-Omitted", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XLovableUnknownQueryParamsOmitted = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Limit"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Limit", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitLimit = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Remaining"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Remaining", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitRemaining = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Reset"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Reset", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitReset = &value
+		}
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetTokenResponse400Headers
+		if values := rsp.Header.Values("Lovable-Beta"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Lovable-Beta", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.LovableBeta = &value
+		}
+		if values := rsp.Header.Values("Lovable-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Lovable-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.LovableVersion = &value
+		}
+		if values := rsp.Header.Values("X-Lovable-Unknown-Query-Params"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Lovable-Unknown-Query-Params", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XLovableUnknownQueryParams = &value
+		}
+		if values := rsp.Header.Values("X-Lovable-Unknown-Query-Params-Omitted"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Lovable-Unknown-Query-Params-Omitted", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XLovableUnknownQueryParamsOmitted = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Limit"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Limit", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitLimit = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Remaining"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Remaining", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitRemaining = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Reset"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Reset", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitReset = &value
+		}
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetTokenResponse401Headers
+		if values := rsp.Header.Values("WWW-Authenticate"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "WWW-Authenticate", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.WWWAuthenticate = &value
+		}
+		if values := rsp.Header.Values("X-Lovable-Unknown-Query-Params"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Lovable-Unknown-Query-Params", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XLovableUnknownQueryParams = &value
+		}
+		if values := rsp.Header.Values("X-Lovable-Unknown-Query-Params-Omitted"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Lovable-Unknown-Query-Params-Omitted", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XLovableUnknownQueryParamsOmitted = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Limit"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Limit", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitLimit = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Remaining"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Remaining", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitRemaining = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Reset"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Reset", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitReset = &value
+		}
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 402:
+		var headers GetTokenResponse402Headers
+		if values := rsp.Header.Values("X-Lovable-Unknown-Query-Params"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Lovable-Unknown-Query-Params", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XLovableUnknownQueryParams = &value
+		}
+		if values := rsp.Header.Values("X-Lovable-Unknown-Query-Params-Omitted"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Lovable-Unknown-Query-Params-Omitted", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XLovableUnknownQueryParamsOmitted = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Limit"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Limit", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitLimit = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Remaining"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Remaining", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitRemaining = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Reset"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Reset", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitReset = &value
+		}
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers402 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetTokenResponse403Headers
+		if values := rsp.Header.Values("X-Lovable-Unknown-Query-Params"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Lovable-Unknown-Query-Params", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XLovableUnknownQueryParams = &value
+		}
+		if values := rsp.Header.Values("X-Lovable-Unknown-Query-Params-Omitted"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Lovable-Unknown-Query-Params-Omitted", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XLovableUnknownQueryParamsOmitted = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Limit"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Limit", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitLimit = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Remaining"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Remaining", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitRemaining = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Reset"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Reset", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitReset = &value
+		}
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 406:
+		var headers GetTokenResponse406Headers
+		if values := rsp.Header.Values("Lovable-Beta"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Lovable-Beta", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.LovableBeta = &value
+		}
+		if values := rsp.Header.Values("Lovable-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Lovable-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.LovableVersion = &value
+		}
+		if values := rsp.Header.Values("X-Lovable-Unknown-Query-Params"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Lovable-Unknown-Query-Params", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XLovableUnknownQueryParams = &value
+		}
+		if values := rsp.Header.Values("X-Lovable-Unknown-Query-Params-Omitted"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Lovable-Unknown-Query-Params-Omitted", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XLovableUnknownQueryParamsOmitted = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Limit"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Limit", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitLimit = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Remaining"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Remaining", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitRemaining = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Reset"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Reset", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitReset = &value
+		}
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers406 = &headers
+	case rsp.StatusCode == 429:
+		var headers GetTokenResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		if values := rsp.Header.Values("X-Lovable-Unknown-Query-Params"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Lovable-Unknown-Query-Params", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XLovableUnknownQueryParams = &value
+		}
+		if values := rsp.Header.Values("X-Lovable-Unknown-Query-Params-Omitted"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Lovable-Unknown-Query-Params-Omitted", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XLovableUnknownQueryParamsOmitted = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Limit"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Limit", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitLimit = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Remaining"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Remaining", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitRemaining = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Reset"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Reset", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitReset = &value
+		}
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers GetTokenResponse503Headers
+		if values := rsp.Header.Values("Lovable-Beta"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Lovable-Beta", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.LovableBeta = &value
+		}
+		if values := rsp.Header.Values("Lovable-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Lovable-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.LovableVersion = &value
+		}
+		if values := rsp.Header.Values("X-Lovable-Unknown-Query-Params"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Lovable-Unknown-Query-Params", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XLovableUnknownQueryParams = &value
+		}
+		if values := rsp.Header.Values("X-Lovable-Unknown-Query-Params-Omitted"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Lovable-Unknown-Query-Params-Omitted", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XLovableUnknownQueryParamsOmitted = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Limit"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Limit", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitLimit = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Remaining"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Remaining", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitRemaining = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Reset"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Reset", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitReset = &value
+		}
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers503 = &headers
+	case true:
+		var headers GetTokenResponseDefaultHeaders
+		if values := rsp.Header.Values("Lovable-Beta"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Lovable-Beta", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.LovableBeta = &value
+		}
+		if values := rsp.Header.Values("Lovable-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Lovable-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.LovableVersion = &value
+		}
+		if values := rsp.Header.Values("X-Lovable-Unknown-Query-Params"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Lovable-Unknown-Query-Params", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XLovableUnknownQueryParams = &value
+		}
+		if values := rsp.Header.Values("X-Lovable-Unknown-Query-Params-Omitted"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Lovable-Unknown-Query-Params-Omitted", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XLovableUnknownQueryParamsOmitted = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Limit"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Limit", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitLimit = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Remaining"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Remaining", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitRemaining = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Reset"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Reset", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitReset = &value
+		}
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
 // ParseListWorkspacesResponse parses an HTTP response from a ListWorkspacesWithResponse call
 func ParseListWorkspacesResponse(rsp *http.Response) (*ListWorkspacesResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -24695,56 +25714,56 @@ func ParseListWorkspacesResponse(rsp *http.Response) (*ListWorkspacesResponse, e
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -25269,28 +26288,28 @@ func ParseGetWorkspaceResponse(rsp *http.Response) (*GetWorkspaceResponse, error
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -25304,28 +26323,28 @@ func ParseGetWorkspaceResponse(rsp *http.Response) (*GetWorkspaceResponse, error
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -25909,28 +26928,28 @@ func ParseGetWorkspaceAnalyticsResponse(rsp *http.Response) (*GetWorkspaceAnalyt
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -25944,28 +26963,28 @@ func ParseGetWorkspaceAnalyticsResponse(rsp *http.Response) (*GetWorkspaceAnalyt
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -26549,28 +27568,28 @@ func ParseListWorkspaceFoldersResponse(rsp *http.Response) (*ListWorkspaceFolder
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -26584,28 +27603,28 @@ func ParseListWorkspaceFoldersResponse(rsp *http.Response) (*ListWorkspaceFolder
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -27189,28 +28208,28 @@ func ParseListWorkspaceGroupsResponse(rsp *http.Response) (*ListWorkspaceGroupsR
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -27224,28 +28243,28 @@ func ParseListWorkspaceGroupsResponse(rsp *http.Response) (*ListWorkspaceGroupsR
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -27829,28 +28848,28 @@ func ParseListWorkspaceMembersResponse(rsp *http.Response) (*ListWorkspaceMember
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -27864,28 +28883,28 @@ func ParseListWorkspaceMembersResponse(rsp *http.Response) (*ListWorkspaceMember
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -28476,21 +29495,21 @@ func ParseGetWorkspaceMemberResponse(rsp *http.Response) (*GetWorkspaceMemberRes
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -28504,28 +29523,28 @@ func ParseGetWorkspaceMemberResponse(rsp *http.Response) (*GetWorkspaceMemberRes
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -29109,28 +30128,28 @@ func ParseGetSecurityInsightsResponse(rsp *http.Response) (*GetSecurityInsightsR
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -29144,28 +30163,28 @@ func ParseGetSecurityInsightsResponse(rsp *http.Response) (*GetSecurityInsightsR
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -29749,28 +30768,28 @@ func ParseListSecurityInsightProjectsResponse(rsp *http.Response) (*ListSecurity
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
+		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
+		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
-		var dest ErrorResponse
+		var dest PaymentRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON402 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -29784,28 +30803,28 @@ func ParseListSecurityInsightProjectsResponse(rsp *http.Response) (*ListSecurity
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 406:
-		var dest ErrorResponse
+		var dest NotAcceptable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON406 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ErrorResponse
+		var dest TooManyRequests
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ErrorResponse
+		var dest ServiceUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorResponse
+		var dest DefaultError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

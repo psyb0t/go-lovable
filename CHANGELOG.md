@@ -2,6 +2,14 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.4.0, 2026-12-03
+
+- Added `GetToken` and `GetTokenWithResponse`, with `GetTokenParams`, `GetTokenResponse`, `NewGetTokenRequest` and `ParseGetTokenResponse`. They return how the current request authenticated.
+- Added the types `Token`, `TokenOwner`, `TokenType` and `TokenOwnerType`, with the constants `TokenTypeApiKey` and `TokenOwnerTypeUser`, and the per-status header types `GetTokenResponse200Headers` and its 400, 401, 402, 403, 406, 429, 503 and Default counterparts.
+- `ClientInterface` and `ClientWithResponsesInterface` gained `GetToken` and `GetTokenWithResponse`, so any type that implements them, such as a test mock, must add them.
+- Renamed the parameter types `LovableBeta` and `LovableVersion` to `LovableBetaParameter` and `LovableVersionParameter`. Code that names the old types must change.
+- Added the response aliases `BadRequest`, `Unauthorized`, `PaymentRequired`, `Forbidden`, `NotAcceptable`, `TooManyRequests`, `ServiceUnavailable` and `DefaultError`, all equal to `ErrorResponse`.
+
 ## v0.3.2, 2026-11-26
 
 - Documentation only. The comments on `WorkspaceInsightsProject.ActivityGroup` and the `WorkspaceInsightsProjectActivityGroup` type now say that a project that was never edited is `older`, not null.
