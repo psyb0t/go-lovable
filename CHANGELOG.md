@@ -2,6 +2,12 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.4.1, 2026-12-11
+
+- Raised the minimum Go version in `go.mod` from 1.26.11 to 1.26.12, to pick up the standard library fixes for three vulnerabilities that `govulncheck` reported, including GO-2026-7049 in `net/http`.
+- Updated the development image `Dockerfile.dev` to `golang:1.26.12-trixie` and the setup notes to Go 1.26.12.
+- No change to the exported API. The OpenAPI spec version is still `2026-09-11`.
+
 ## v0.4.0, 2026-12-03
 
 - Added `GetToken` and `GetTokenWithResponse`, with `GetTokenParams`, `GetTokenResponse`, `NewGetTokenRequest` and `ParseGetTokenResponse`. They return how the current request authenticated.
