@@ -1388,7 +1388,7 @@ type Project struct {
 	// Example: a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0
 	LatestCommitSha nullable.Nullable[string] `json:"latest_commit_sha"`
 
-	// LatestScreenshotUrl URL of the latest screenshot; null until one has been captured.
+	// LatestScreenshotUrl URL of the latest screenshot; null until one has been captured. The URL stops working within two days: fetch the project again for a current one.
 	//
 	// Example: https://screenshot2.lovable.dev/acme-landing-page.png
 	LatestScreenshotUrl nullable.Nullable[string] `json:"latest_screenshot_url"`
@@ -1577,7 +1577,7 @@ type ProjectSummary struct {
 	// Example: 2026-01-15T09:30:00Z
 	LastEditedAt nullable.Nullable[time.Time] `json:"last_edited_at"`
 
-	// LatestScreenshotUrl URL of the latest screenshot; null until one has been captured.
+	// LatestScreenshotUrl URL of the latest screenshot; null until one has been captured. The URL stops working within two days: fetch the project again for a current one.
 	//
 	// Example: https://screenshot2.lovable.dev/acme-landing-page.png
 	LatestScreenshotUrl nullable.Nullable[string] `json:"latest_screenshot_url"`

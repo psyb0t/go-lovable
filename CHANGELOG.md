@@ -2,6 +2,11 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.4.2, 2026-12-16
+
+- Documentation only. The comments on `Project.LatestScreenshotUrl` and `ProjectSummary.LatestScreenshotUrl` now say the URL stops working within two days, so callers should fetch the project again for a current one.
+- No change to the exported API.
+
 ## v0.4.1, 2026-12-11
 
 - Raised the minimum Go version in `go.mod` from 1.26.11 to 1.26.12, to pick up the standard library fixes for three vulnerabilities that `govulncheck` reported, including GO-2026-7049 in `net/http`.
