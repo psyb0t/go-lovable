@@ -2,6 +2,18 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.5.0, 2026-12-21
+
+- Added credit limit calls: `ListCreditLimits`, `SetCreditLimit`, `UpdateCreditLimit`, `DeleteCreditLimit`, `ListCreditLimitCatalog`, `GetCreditAvailability` and `GetCreditSpendReport`.
+- Added per-owner credit limit calls for users, projects, API keys and group members, such as `ListUserCreditLimits`, `SetUserCreditLimit`, `SetProjectCreditLimit`, `SetAPIKeyCreditLimit` and `SetGroupMemberCreditLimit`, plus the matching `List...DefaultCreditLimits` and `Set...DefaultCreditLimit` calls.
+- Added credit usage calls `ListUserCreditUsage` and `ListProjectCreditUsage`.
+- Added credit balance alert calls `ListCreditBalanceAlerts`, `SetCreditBalanceAlert`, `UpdateCreditBalanceAlert` and `DeleteCreditBalanceAlert`, with the types `BalanceAlert`, `BalanceAlertFilters` and `BalanceAlertFiltersInput`.
+- Added app level calls `ListAppLevels`, `GetProjectLevel`, `GetLevelConfiguration`, `SaveLevelConfiguration` and `DryRunLevelConfiguration`, with the types `AppLevel` and `AppLevelPage`.
+- Added admin label calls `ListWorkspaceAdminLabels`, `ApplyProjectAdminLabel` and `RemoveProjectAdminLabel`.
+- Each new call comes with a `...WithBody` variant where it takes a request body, a `...WithResponse` variant on `ClientWithResponses`, and its params, response and per-status header types.
+- `ClientInterface` and `ClientWithResponsesInterface` gained all of these methods, so any type that implements them, such as a test mock, must add them.
+- No existing exported identifier was removed or renamed.
+
 ## v0.4.2, 2026-12-16
 
 - Documentation only. The comments on `Project.LatestScreenshotUrl` and `ProjectSummary.LatestScreenshotUrl` now say the URL stops working within two days, so callers should fetch the project again for a current one.
