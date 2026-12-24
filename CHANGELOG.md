@@ -2,6 +2,14 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.6.0, 2026-12-24
+
+- Removed the app level calls `ListAppLevels`, `GetProjectLevel`, `GetLevelConfiguration`, `SaveLevelConfiguration` and `DryRunLevelConfiguration`, which v0.5.0 added. The upstream spec no longer has them. Their `...WithBody` and `...WithResponse` variants, params, response and per-status header types, `New...Request` and `Parse...Response` functions are removed too.
+- Removed the app level types `AppLevel`, `AppLevelPage`, `ProjectLevel`, `ProjectLevelReason`, `ProjectLevelReasonStatus`, `ProjectLevelSummary`, `LevelConfiguration`, `LevelConfigurationDryRun`, `LevelConfigurationDryRunLevel` and `DryRunLevelConfigurationRequest`, with the request body aliases `SaveLevelConfigurationJSONRequestBody` and `DryRunLevelConfigurationJSONRequestBody`.
+- Removed the admin label calls `ListWorkspaceAdminLabels`, `ApplyProjectAdminLabel` and `RemoveProjectAdminLabel`, with the same variants and helper types, and the types `WorkspaceAdminLabel`, `WorkspaceAdminLabelPage`, `ProjectAdminLabel`, `ProjectSystemLabel` and `ProjectSystemLabelType` with its constants.
+- `ClientInterface` and `ClientWithResponsesInterface` lost these methods. A type that implements them, such as a test mock, can drop them, and code that calls them must change.
+- The spec download URL is unchanged, and no other exported identifier changed. The rest of the `client.gen.go` diff is reordering of generated code.
+
 ## v0.5.0, 2026-12-21
 
 - Added credit limit calls: `ListCreditLimits`, `SetCreditLimit`, `UpdateCreditLimit`, `DeleteCreditLimit`, `ListCreditLimitCatalog`, `GetCreditAvailability` and `GetCreditSpendReport`.
