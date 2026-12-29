@@ -2,6 +2,12 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.6.1, 2026-12-29
+
+- Added `Project.PublishedCommitSha`, a nullable string with the SHA of the commit the published app serves. When it equals `LatestCommitSha`, the latest commit is live. It is null when the app is not published or no published commit is on record.
+- The contract test fixture `testProject` in `client_test.go` now includes `published_commit_sha`, to match the regenerated `Project` type.
+- No existing exported identifier was removed or renamed. The OpenAPI spec version is still `2026-09-11`.
+
 ## v0.6.0, 2026-12-24
 
 - Removed the app level calls `ListAppLevels`, `GetProjectLevel`, `GetLevelConfiguration`, `SaveLevelConfiguration` and `DryRunLevelConfiguration`, which v0.5.0 added. The upstream spec no longer has them. Their `...WithBody` and `...WithResponse` variants, params, response and per-status header types, `New...Request` and `Parse...Response` functions are removed too.

@@ -2386,6 +2386,11 @@ type Project struct {
 	// Example: [{"id":"grp_01jw3k9m2xq8r5v0c7d4e6f2gh","type":"group"}]
 	PublishAudienceTargets []PublishAudienceGrant `json:"publish_audience_targets"`
 
+	// PublishedCommitSha SHA of the commit the published app serves. When it equals latest_commit_sha, the latest commit is live. It can be newer than the last build when later commits change no published file. Null when the app is not published or no published commit is on record.
+	//
+	// Example: a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0
+	PublishedCommitSha nullable.Nullable[string] `json:"published_commit_sha"`
+
 	// Visibility Who can open the project in the Lovable editor. restricted: only the project owner, invited collaborators, and the workspace owner (Business or Enterprise). workspace_edit: every workspace member, at the access level their workspace role grants. workspace_view: every workspace member, with the access their workspace role grants capped at read; explicit project, directory, and group grants still permit editing (Business or Enterprise). Null when no setting is stored. Published app access is configured separately via publish_audience. More values may be added; clients must tolerate unknown values.
 	//
 	// Example: workspace_edit
